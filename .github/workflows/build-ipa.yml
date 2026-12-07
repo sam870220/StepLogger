@@ -14,18 +14,24 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
 
+      - name: Resolve Swift packages
+        run: xcodebuild -resolvePackageDependencies -project StepLogger.xcodeproj -scheme StepLogger
+
       - name: Build (no signing)
         run: |
-          xcodebuild -project StepLogger.xcodeproj -target StepLogger \
-            -configuration Release -sdk iphoneos \
-            SYMROOT="$PWD/build" \
+          xcodebuild -project StepLogger.xcodeproj -scheme StepLogger \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             build
 
       - name: Package IPA (ad-hoc sign with HealthKit entitlements)
         run: |
           mkdir -p Payload
-          cp -R build/Release-iphoneos/StepLogger.app Payload/
+          cp -R build/Build/Products/Release-iphoneos/StepLogger.app Payload/
+          if [ -d Payload/StepLogger.app/Frameworks ]; then
+            find Payload/StepLogger.app/Frameworks -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -exec codesign -f -s - {} \;
+          fi
           codesign -f -s - --entitlements StepLogger.entitlements Payload/StepLogger.app
           zip -qry StepLogger-test.ipa Payload
 
