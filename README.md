@@ -1,0 +1,149 @@
+# 步數補登（StepLogger）— iOS App
+
+讓使用者把 iPhone 或 Apple Watch **沒記錄到的真實步數**（例如跑步機運動、沒帶手機外出）手動寫入「健康」app。
+
+- SwiftUI + HealthKit，最低支援 iOS 17
+- 無伺服器、無廣告、無追蹤、無第三方套件
+- 三個分頁：**補登**、**紀錄**（可刪除）、**關於**（內含隱私權政策）
+
+---
+
+## 一、你需要準備
+
+| 項目 | 說明 |
+|---|---|
+| Mac | 需安裝 **最新版 Xcode**（從 Mac App Store 下載）。Windows 無法編譯 iOS app；沒有 Mac 的話，可以借用、買 Mac mini，或租用雲端 Mac（例如 MacinCloud）。 |
+| Apple Developer Program | 每年 USD 99，到 https://developer.apple.com/programs/ 註冊。台灣個人或公司都可以申請，公司需要 D-U-N-S 編號。 |
+| iPhone 實機 | 用來測試 HealthKit。 |
+| 隱私權政策網址 | 把 `PRIVACY_POLICY.md` 放到公開網頁（GitHub Pages、Notion 公開頁或自己的網站都可以）。 |
+| 客服網址或信箱 | App Store Connect 必填的「支援 URL」。 |
+
+## 二、在 Xcode 打開並執行
+
+1. 解壓縮後，在 Mac 上雙擊 `StepLogger.xcodeproj`。
+2. 左側點選專案 **StepLogger** → TARGETS **StepLogger** → **Signing & Capabilities**：
+   - **Team**：選你的開發者帳號。
+   - **Bundle Identifier**：把 `com.example.steplogger` 改成你自己的，例如 `com.niuniutech.steplogger`。
+   - 確認下方有 **HealthKit** 這個 capability。如果沒有，按「+ Capability」加入 HealthKit。
+3. 編輯 `PRIVACY_POLICY.md` 和 `StepLogger/AboutView.swift`，把「客服信箱」換成真的。
+4. 用傳輸線接上 iPhone，在上方選擇你的 iPhone，按 ▶ 執行。
+5. 第一次在 iPhone 上執行時，可能要到「設定」>「隱私權與安全性」開啟「開發者模式」。
+
+> 如果 Xcode 打不開專案檔（例如版本太舊），可以改用這個方法：File → New → Project → iOS App（Interface 選 SwiftUI，名稱填 StepLogger），把 `StepLogger/` 資料夾裡的檔案拖進去覆蓋，再加入 HealthKit capability，並在 Info 頁加入下列兩個說明字串：
+> - `Privacy - Health Share Usage Description`
+> - `Privacy - Health Update Usage Description`
+
+## 三、上架步驟
+
+1. **App Store Connect**（https://appstoreconnect.apple.com）→「我的 App」→「＋」新增 App，填入名稱和 Bundle ID。
+2. Xcode 上方裝置選 **Any iOS Device (arm64)** → **Product → Archive** → **Distribute App → App Store Connect → Upload**。
+3. 回到 App Store Connect，依照下方「四、填寫內容」填好資料。
+4. 截圖：至少準備 **6.9 吋 iPhone** 的截圖（1320 × 2868），可以用 iPhone 16 Pro Max 模擬器截取。
+5. 送出審核，一般 1～3 天會有結果。
+
+## 四、App Store Connect 填寫內容
+
+**名稱**：步數補登 – 健康步數手動記錄
+**副標題**：補上沒帶手機時走的路
+**類別**：健康與健身
+**分級**：4+（問卷全部選「無」）
+**價格**：免費
+
+**描述（建議）**：
+
+> 跑步機上運動、出門忘了帶手機、Apple Watch 沒電……走過的路卻沒被記錄？
+> 「步數補登」讓你把真實走過的步數，手動補進 iPhone「健康」app。
+>
+> ・選擇時間區間與活動類型，一鍵寫入「健康」
+> ・所有紀錄都標示為「手動輸入」，清楚可辨
+> ・隨時查看、刪除你補登過的紀錄
+> ・設有合理上限，確保資料真實
+> ・無廣告、無追蹤，資料只存在你的 iPhone
+>
+> 請只補登你實際走過的步數。
+
+**關鍵字**：步數,計步,健康,補登,跑步機,走路,手動,HealthKit,運動紀錄
+
+**App 隱私權（App Privacy）**：選 **「不蒐集資料（Data Not Collected）」**。依照 Apple 的定義，只有資料離開裝置才算「蒐集」，本 App 的資料都留在裝置上。
+
+**審核備註（App Review Notes）**，請用英文填寫：
+
+```
+This app lets users manually log REAL steps that their iPhone/Apple Watch
+did not record (e.g. treadmill workouts or walks without carrying the phone).
+
+- Writes only HKQuantityTypeIdentifierStepCount, flagged with
+  HKMetadataKeyWasUserEntered = true, so Health shows them as manually entered.
+- Built-in plausibility limits: max 50,000 steps per entry, max 220 steps
+  per minute, only the last 30 days, no future dates.
+- Users can review and delete every entry the app wrote (History tab).
+- No server, no ads, no analytics, no third-party SDKs. Health data never
+  leaves the device and is not stored in iCloud.
+- Privacy policy is available in-app (About tab) and at the URL provided.
+
+How to test: tap "授權存取" to grant Health access, enter steps and a time
+range on the first tab, tap "寫入「健康」", then check the History tab
+or the Health app.
+```
+
+## 五、App Store 審核規定對照表
+
+| 審核指南 | 規定 | 本 App 的做法 |
+|---|---|---|
+| 5.1.3(ii) | 不得把錯誤或不實資料寫入 HealthKit | 只補登真實步數，有步數上限、步頻上限、日期範圍限制，並標記為「手動輸入」 |
+| 5.1.3(i) | 健康資料不得用於廣告、行銷或資料探勘，也不得揭露給第三方 | 沒有廣告、追蹤或第三方 SDK，資料不離開裝置 |
+| 5.1.3(iii) | 不得把個人健康資訊存放在 iCloud | 不使用 iCloud |
+| 5.1.1(i) | App Store Connect 和 App 內都要有隱私權政策 | 「關於」頁內附隱私權政策，另有 `PRIVACY_POLICY.md` 可以上傳成網頁 |
+| 5.1.1(ii) | 權限用途說明要清楚 | 讀寫健康資料的說明字串都寫明用途 |
+| 5.1.1(v) | 帳號刪除 | 沒有帳號系統，不適用 |
+| 2.5.1 | 要使用公開 API，HealthKit 要用在健康相關功能 | 只使用公開的 HealthKit API，且是核心功能 |
+| 2.3 | 中繼資料要正確 | 描述如實說明用途，沒有「刷步數」之類的字眼 |
+| 4.2 | 最低功能要求 | 有補登、紀錄、刪除、今日總步數等完整功能 |
+| 隱私權清單 | 需要 `PrivacyInfo.xcprivacy` | 已附上，宣告不追蹤、不蒐集 |
+| 出口加密 | 需要申報 | 已設定 `ITSAppUsesNonExemptEncryption = NO`，上傳時不會再問 |
+
+### ⚠️ 這些事情請不要做，否則很可能被拒或下架
+
+- 不要在 App 名稱、描述、截圖或關鍵字使用「刷步數」「改步數」「步數作弊」「保險步數」等字眼。
+- 不要拿掉或放寬步數上限、步頻上限等限制。
+- 不要加入第三方廣告，尤其是定位修改、作弊或越獄工具的廣告。
+- 不要引導使用者到 App Store 以外的地方下載軟體。
+- 不要把健康資料上傳到伺服器（如果以後要上傳，必須更新隱私權政策與 App Privacy 問卷）。
+
+## 檔案結構
+
+```
+StepLogger/
+├── StepLogger.xcodeproj/          Xcode 專案
+├── StepLogger.entitlements        HealthKit 權限
+├── StepLogger/
+│   ├── StepLoggerApp.swift        App 進入點
+│   ├── HealthKitManager.swift     HealthKit 讀寫、驗證規則
+│   ├── ContentView.swift          分頁與授權提示
+│   ├── AddEntryView.swift         補登頁
+│   ├── HistoryView.swift          紀錄頁（可刪除）
+│   ├── AboutView.swift            關於與隱私權政策
+│   ├── PrivacyInfo.xcprivacy      隱私權清單
+│   └── Assets.xcassets/           App 圖示
+├── PRIVACY_POLICY.md              隱私權政策（請放到公開網頁）
+└── README.md
+```
+
+---
+
+## 附錄：沒有 Mac，先在 Windows 產生 IPA 測試
+
+這個方法用 GitHub 提供的免費 macOS 雲端主機編譯，再用 Windows 上的 Sideloadly 安裝到 iPhone。
+
+1. 註冊 GitHub，建立一個新的 repository（設成 Public 可以免費使用 macOS 主機；設成 Private 會扣免費額度）。
+2. 把整個 `StepLogger` 資料夾的內容上傳到 repository，**包含 `.github` 資料夾**。
+3. 打開 repository 的 **Actions** 分頁 → 點 **Build test IPA** → **Run workflow**。大約 5～10 分鐘後完成。
+4. 點進完成的執行紀錄，在最下方 **Artifacts** 下載 `StepLogger-test-ipa`，解壓縮後就是 `StepLogger-test.ipa`。
+5. 在 Windows 安裝 iTunes（從 Apple 官網下載的版本）和 **Sideloadly**（https://sideloadly.io）。
+6. 用傳輸線接上 iPhone，打開 Sideloadly，拖入 IPA，輸入你的 Apple ID，按 Start。
+7. 到 iPhone 的「設定」>「一般」>「VPN 與裝置管理」信任你的 Apple ID，然後開啟「設定」>「隱私權與安全性」>「開發者模式」。
+
+注意：
+- 用免費 Apple ID 安裝的 app **7 天後會失效**，需要重新安裝。
+- 免費 Apple ID 的簽章可能不支援 HealthKit。如果按「授權存取」沒有反應或出現錯誤，代表需要付費開發者帳號；有付費帳號的話，建議直接用 **TestFlight** 測試。
+- 這個 IPA 只能用來自己測試。正式上架一定要在 Xcode 用你的開發者帳號 Archive 並上傳。

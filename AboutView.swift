@@ -1,0 +1,51 @@
+import SwiftUI
+
+struct AboutView: View {
+    private var version: String {
+        let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
+        let b = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
+        return "\(v) (\(b))"
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section("用途") {
+                    Text("「步數補登」讓你把 iPhone 或 Apple Watch 沒有記錄到的真實步數（例如跑步機運動、沒帶手機外出）手動寫入「健康」app。所有補登資料都會標示為「手動輸入」。")
+                }
+
+                Section("使用原則") {
+                    Label("只補登你實際走過的步數", systemImage: "checkmark.circle")
+                    Label("單筆上限 \(HealthKitManager.maxStepsPerEntry.formatted()) 步，每分鐘不超過 \(HealthKitManager.maxStepsPerMinute) 步", systemImage: "gauge.with.dots.needle.33percent")
+                    Label("只能補登最近 \(HealthKitManager.maxDaysBack) 天", systemImage: "calendar")
+                    Label("不可用於保險、公司健康獎勵或任何回饋活動作假", systemImage: "exclamationmark.triangle")
+                }
+
+                Section("隱私權政策") {
+                    Text(PrivacyPolicy.text)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+
+                Section {
+                    LabeledContent("版本", value: version)
+                }
+            }
+            .navigationTitle("關於")
+        }
+    }
+}
+
+enum PrivacyPolicy {
+    static let text = """
+    1. 本 app 只存取「健康」中的「步數」資料：寫入你手動補登的步數，並讀取步數以顯示今日總步數。
+    2. 所有資料只存放在你的裝置與 Apple「健康」app 中。本 app 沒有伺服器，不會上傳、出售或分享任何資料給第三方，也不包含廣告或追蹤功能。
+    3. 「健康」資料不會被用於廣告、行銷或資料探勘。
+    4. 你可以隨時在本 app 的「紀錄」頁刪除補登資料，或到「設定」>「健康」>「資料存取與裝置」撤銷權限。
+    5. 若有任何問題，請透過 App Store 頁面上的支援連結與我們聯絡。
+    """
+}
+
+#Preview {
+    AboutView()
+}
