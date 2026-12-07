@@ -25,7 +25,6 @@
    - **Team**：選你的開發者帳號。
    - **Bundle Identifier**：把 `com.example.steplogger` 改成你自己的，例如 `com.niuniutech.steplogger`。
    - 確認下方有 **HealthKit** 這個 capability。如果沒有，按「+ Capability」加入 HealthKit。
-3. 編輯 `PRIVACY_POLICY.md` 和 `StepLogger/AboutView.swift`，把「客服信箱」換成真的。
 4. 用傳輸線接上 iPhone，在上方選擇你的 iPhone，按 ▶ 執行。
 5. 第一次在 iPhone 上執行時，可能要到「設定」>「隱私權與安全性」開啟「開發者模式」。
 
