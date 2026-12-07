@@ -7,6 +7,7 @@ struct ContentView: View {
         Group {
             if health.isAvailable {
                 AddEntryView()
+                    .safeAreaInset(edge: .bottom, spacing: 0) { AdBannerBar() }
             } else {
                 ContentUnavailableView(
                     "無法使用「健康」",

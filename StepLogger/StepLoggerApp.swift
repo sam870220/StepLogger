@@ -4,12 +4,14 @@ import SwiftUI
 struct StepLoggerApp: App {
     @StateObject private var health = HealthKitManager()
     @StateObject private var updater = UpdateChecker()
+    @StateObject private var ads = AdsManager()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .environmentObject(health)
+                .environmentObject(ads)
                 .fullScreenCover(isPresented: Binding(
                     get: { updater.requiredUpdate != nil },
                     set: { _ in }   // 不允許關閉
@@ -20,9 +22,11 @@ struct StepLoggerApp: App {
                 }
                 .task { await updater.check() }
                 .onChange(of: scenePhase) { _, phase in
-                    // 每次回到前景都重新檢查
                     if phase == .active {
-                        Task { await updater.check() }
+                        Task {
+                            await updater.check()   // 每次回到前景都檢查更新
+                            await ads.start()       // 第一次進入前景時啟動廣告
+                        }
                     }
                 }
         }
