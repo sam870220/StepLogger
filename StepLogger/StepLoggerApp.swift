@@ -7,6 +7,10 @@ struct StepLoggerApp: App {
     @StateObject private var ads = AdsManager()
     @Environment(\.scenePhase) private var scenePhase
 
+    init() {
+        TipTransactionObserver.start()
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()

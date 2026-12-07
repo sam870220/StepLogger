@@ -29,6 +29,8 @@ struct AboutView: View {
                         .foregroundStyle(.secondary)
                 }
 
+                SupportSection()
+
                 Section("聯絡作者") {
                     Link(destination: URL(string: "mailto:jkfhahaha@gmail.com?subject=%E6%AD%A5%E6%95%B8%E8%A3%9C%E7%99%BB%20%E6%84%8F%E8%A6%8B%E5%9B%9E%E9%A5%8B")!) {
                         Label("jkfhahaha@gmail.com", systemImage: "envelope")

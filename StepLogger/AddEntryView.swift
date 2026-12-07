@@ -122,6 +122,8 @@ struct AddEntryView: View {
                     }
                     .disabled(!canSave)
                 }
+
+                SupportSection()
             }
             .navigationTitle("補登步數")
             .scrollDismissesKeyboard(.interactively)
