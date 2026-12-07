@@ -2,6 +2,7 @@ import SwiftUI
 
 struct HistoryView: View {
     @EnvironmentObject private var health: HealthKitManager
+    @Environment(\.dismiss) private var dismiss
     @State private var pendingDelete: StepEntry?
     @State private var errorMessage: String?
 
@@ -21,7 +22,7 @@ struct HistoryView: View {
                         ContentUnavailableView(
                             "還沒有補登紀錄",
                             systemImage: "figure.walk",
-                            description: Text("在「補登」頁新增後，會顯示在這裡。")
+                            description: Text("補登後，會顯示在這裡。")
                         )
                     } else {
                         ForEach(health.entries) { entry in
@@ -40,6 +41,11 @@ struct HistoryView: View {
                 }
             }
             .navigationTitle("補登紀錄")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("完成") { dismiss() }
+                }
+            }
             .refreshable { await health.reload() }
             .confirmationDialog(
                 "要刪除這筆紀錄嗎？",
@@ -71,19 +77,10 @@ private struct EntryRow: View {
             HStack {
                 Text("\(entry.steps.formatted()) 步")
                     .font(.headline.monospacedDigit())
-                Spacer()
-                Text(entry.activity)
-                    .font(.caption)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(.pink.opacity(0.15), in: Capsule())
             }
-            Text("\(entry.start.formatted(date: .abbreviated, time: .shortened)) – \(entry.end.formatted(date: .omitted, time: .shortened))")
+            Text("\(entry.start.formatted(date: .abbreviated, time: .shortened)) – \(entry.end.formatted(date: .omitted, time: .shortened))（\(Int(entry.end.timeIntervalSince(entry.start) / 60)) 分鐘）")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
-            if !entry.note.isEmpty {
-                Text(entry.note).font(.footnote).foregroundStyle(.secondary)
-            }
         }
         .padding(.vertical, 2)
     }

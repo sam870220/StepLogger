@@ -6,14 +6,7 @@ struct ContentView: View {
     var body: some View {
         Group {
             if health.isAvailable {
-                TabView {
-                    AddEntryView()
-                        .tabItem { Label("補登", systemImage: "plus.circle.fill") }
-                    HistoryView()
-                        .tabItem { Label("紀錄", systemImage: "list.bullet") }
-                    AboutView()
-                        .tabItem { Label("關於", systemImage: "info.circle") }
-                }
+                AddEntryView()
             } else {
                 ContentUnavailableView(
                     "無法使用「健康」",

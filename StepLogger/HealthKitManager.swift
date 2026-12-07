@@ -1,25 +1,12 @@
 import Foundation
 import HealthKit
 
-/// 補登的活動類型（寫進 HealthKit metadata）
-enum ActivityKind: String, CaseIterable, Identifiable {
-    case treadmill = "跑步機"
-    case walking = "健走（未帶手機）"
-    case running = "跑步（未帶手機）"
-    case hiking = "登山"
-    case other = "其他"
-
-    var id: String { rawValue }
-}
-
 /// 一筆由本 app 寫入的步數紀錄
 struct StepEntry: Identifiable {
     let id: UUID
     let steps: Int
     let start: Date
     let end: Date
-    let activity: String
-    let note: String
     let sample: HKQuantitySample
 }
 
@@ -55,9 +42,6 @@ final class HealthKitManager: ObservableObject {
     nonisolated static let maxStepsPerEntry = 50_000
     nonisolated static let maxStepsPerMinute = 220
     nonisolated static let maxDaysBack = 30
-
-    nonisolated static let activityKey = "StepLoggerActivity"
-    nonisolated static let noteKey = "StepLoggerNote"
 
     let isAvailable = HKHealthStore.isHealthDataAvailable()
 
@@ -104,15 +88,12 @@ final class HealthKitManager: ObservableObject {
 
     // MARK: - 寫入 / 刪除
 
-    func addEntry(steps: Int, start: Date, end: Date, activity: ActivityKind, note: String) async throws {
+    func addEntry(steps: Int, start: Date, end: Date) async throws {
         try Self.validate(steps: steps, start: start, end: end)
 
-        var metadata: [String: Any] = [
-            HKMetadataKeyWasUserEntered: true,   // 在「健康」app 中標示為手動輸入
-            Self.activityKey: activity.rawValue
+        let metadata: [String: Any] = [
+            HKMetadataKeyWasUserEntered: true   // 在「健康」app 中標示為手動輸入
         ]
-        let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !trimmed.isEmpty { metadata[Self.noteKey] = trimmed }
 
         let sample = HKQuantitySample(
             type: stepType,
@@ -151,8 +132,6 @@ final class HealthKitManager: ObservableObject {
                     steps: Int(sample.quantity.doubleValue(for: .count())),
                     start: sample.startDate,
                     end: sample.endDate,
-                    activity: sample.metadata?[Self.activityKey] as? String ?? "手動補登",
-                    note: sample.metadata?[Self.noteKey] as? String ?? "",
                     sample: sample
                 )
             }

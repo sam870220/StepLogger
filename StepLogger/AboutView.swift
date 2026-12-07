@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct AboutView: View {
+    @Environment(\.dismiss) private var dismiss
+
     private var version: String {
         let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
         let b = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
@@ -11,7 +13,7 @@ struct AboutView: View {
         NavigationStack {
             List {
                 Section("用途") {
-                    Text("「步數補登」讓你把 iPhone 或 Apple Watch 沒有記錄到的真實步數（例如跑步機運動、沒帶手機外出）手動寫入「健康」app。所有補登資料都會標示為「手動輸入」。")
+                    Text("「步數補登」讓你把 iPhone 或 Apple Watch 沒有記錄到的真實步數（例如跑步機運動、沒帶手機外出）手動寫入「健康」app。所有補登資料都會標示為「手動輸入」，並可在右上角的「補登紀錄」查看與刪除。")
                 }
 
                 Section("使用原則") {
@@ -27,11 +29,22 @@ struct AboutView: View {
                         .foregroundStyle(.secondary)
                 }
 
+                Section("聯絡作者") {
+                    Link(destination: URL(string: "mailto:jkfhahaha@gmail.com?subject=%E6%AD%A5%E6%95%B8%E8%A3%9C%E7%99%BB%20%E6%84%8F%E8%A6%8B%E5%9B%9E%E9%A5%8B")!) {
+                        Label("jkfhahaha@gmail.com", systemImage: "envelope")
+                    }
+                }
+
                 Section {
                     LabeledContent("版本", value: version)
                 }
             }
             .navigationTitle("關於")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("完成") { dismiss() }
+                }
+            }
         }
     }
 }
@@ -42,7 +55,8 @@ enum PrivacyPolicy {
     2. 所有資料只存放在你的裝置與 Apple「健康」app 中。本 app 沒有伺服器，不會上傳、出售或分享任何資料給第三方，也不包含廣告或追蹤功能。
     3. 「健康」資料不會被用於廣告、行銷或資料探勘。
     4. 你可以隨時在本 app 的「紀錄」頁刪除補登資料，或到「設定」>「健康」>「資料存取與裝置」撤銷權限。
-    5. 若有任何問題，請透過 App Store 頁面上的支援連結與我們聯絡。
+    5. 為了提醒你更新，本 App 開啟時會連線至 Apple App Store 查詢最新版本號，只傳送本 App 的識別碼，不含任何個人或健康資料。
+    6. 若有任何問題，請來信 jkfhahaha@gmail.com。
     """
 }
 
