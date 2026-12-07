@@ -1,0 +1,35 @@
+name: Build test IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build (no signing)
+        run: |
+          xcodebuild -project StepLogger.xcodeproj -target StepLogger \
+            -configuration Release -sdk iphoneos \
+            SYMROOT="$PWD/build" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package IPA (ad-hoc sign with HealthKit entitlements)
+        run: |
+          mkdir -p Payload
+          cp -R build/Release-iphoneos/StepLogger.app Payload/
+          codesign -f -s - --entitlements StepLogger.entitlements Payload/StepLogger.app
+          zip -qry StepLogger-test.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StepLogger-test-ipa
+          path: StepLogger-test.ipa
