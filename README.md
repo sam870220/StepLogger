@@ -100,6 +100,7 @@ or the Health app.
 | 2.3 | 中繼資料要正確 | 描述如實說明用途，沒有「刷步數」之類的字眼 |
 | 4.2 | 最低功能要求 | 有補登、紀錄、刪除、今日總步數等完整功能 |
 | 隱私權清單 | 需要 `PrivacyInfo.xcprivacy` | 已附上，宣告不追蹤、不蒐集 |
+| 強制更新 | 版本檢查不得蒐集使用者資料 | 只向 Apple 的 App Store 查詢公開版本號，不傳送使用者資料；沒有網路或尚未上架時不會擋住使用者 |
 | 出口加密 | 需要申報 | 已設定 `ITSAppUsesNonExemptEncryption = NO`，上傳時不會再問 |
 
 ### ⚠️ 這些事情請不要做，否則很可能被拒或下架
@@ -109,6 +110,15 @@ or the Health app.
 - 不要加入第三方廣告，尤其是定位修改、作弊或越獄工具的廣告。
 - 不要引導使用者到 App Store 以外的地方下載軟體。
 - 不要把健康資料上傳到伺服器（如果以後要上傳，必須更新隱私權政策與 App Privacy 問卷）。
+
+## 強制更新怎麼運作
+
+App 每次開啟或回到前景時，會向 App Store 查詢最新版本。只要 App Store 上的版本號比手機上的新，就會顯示一個無法關閉的畫面，要求使用者前往 App Store 更新。
+
+- 發布新版本時，記得在 Xcode 把 **MARKETING_VERSION** 調高（例如 1.0 → 1.1）。
+- 新版本通過審核、在 App Store 上線後（可能要等幾小時讓快取更新），舊版使用者就會被要求更新。
+- 測試版 IPA 的 Bundle ID 沒有上架，所以不會跳出更新畫面。
+- 如果你的 App 不在台灣區上架，請修改 `UpdateChecker.swift` 裡的 `storeCountry`。
 
 ## 檔案結構
 
@@ -123,6 +133,7 @@ StepLogger/
 │   ├── AddEntryView.swift         補登頁
 │   ├── HistoryView.swift          紀錄頁（可刪除）
 │   ├── AboutView.swift            關於與隱私權政策
+│   ├── UpdateChecker.swift        強制更新
 │   ├── PrivacyInfo.xcprivacy      隱私權清單
 │   └── Assets.xcassets/           App 圖示
 ├── PRIVACY_POLICY.md              隱私權政策（請放到公開網頁）
