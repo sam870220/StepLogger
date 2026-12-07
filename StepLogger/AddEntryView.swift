@@ -21,6 +21,37 @@ struct AddEntryView: View {
         Calendar.current.date(byAdding: .day, value: -HealthKitManager.maxDaysBack, to: .now) ?? .now
     }
 
+    static let presets = [100, 500, 1_000, 3_000, 10_000]
+
+    private var isCustom: Bool {
+        guard let steps else { return focused }
+        return !Self.presets.contains(steps)
+    }
+
+    /// 步數相對時長過多時，提示至少需要多少分鐘
+    private var paceHint: String? {
+        guard let steps else { return nil }
+        let minutes = max(1, Int((end.timeIntervalSince(start) / 60).rounded(.up)))
+        guard steps > minutes * HealthKitManager.maxStepsPerMinute else { return nil }
+        let needed = Int((Double(steps) / Double(HealthKitManager.maxStepsPerMinute)).rounded(.up))
+        return "\(steps.formatted()) 步至少需要 \(needed) 分鐘，請調整下方的開始／結束時間。"
+    }
+
+    @ViewBuilder
+    private func presetButton(_ value: Int) -> some View {
+        let selected = steps == value
+        Button {
+            stepsText = String(value)
+            focused = false
+        } label: {
+            Text(value.formatted())
+                .font(.subheadline.bold().monospacedDigit())
+                .frame(maxWidth: .infinity, minHeight: 36)
+        }
+        .buttonStyle(.bordered)
+        .tint(selected ? .pink : .gray)
+    }
+
     private var durationText: String {
         let minutes = max(0, Int(end.timeIntervalSince(start) / 60))
         return minutes >= 60 ? "\(minutes / 60) 小時 \(minutes % 60) 分鐘" : "\(minutes) 分鐘"
@@ -34,14 +65,35 @@ struct AddEntryView: View {
                 }
 
                 Section {
-                    TextField("例如 4500", text: $stepsText)
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 88), spacing: 8)], spacing: 8) {
+                        ForEach(Self.presets, id: \.self) { value in
+                            presetButton(value)
+                        }
+                        Button {
+                            stepsText = ""
+                            focused = true
+                        } label: {
+                            Text("自訂")
+                                .font(.subheadline.bold())
+                                .frame(maxWidth: .infinity, minHeight: 36)
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(isCustom ? .pink : .gray)
+                    }
+                    .padding(.vertical, 4)
+
+                    TextField("輸入自訂步數", text: $stepsText)
                         .keyboardType(.numberPad)
                         .focused($focused)
                         .font(.title2.monospacedDigit())
                 } header: {
                     Text("步數")
                 } footer: {
-                    Text("單筆上限 \(HealthKitManager.maxStepsPerEntry.formatted()) 步，且每分鐘不超過 \(HealthKitManager.maxStepsPerMinute) 步。")
+                    if let hint = paceHint {
+                        Text(hint).foregroundStyle(.orange)
+                    } else {
+                        Text("單筆上限 \(HealthKitManager.maxStepsPerEntry.formatted()) 步，且每分鐘不超過 \(HealthKitManager.maxStepsPerMinute) 步。")
+                    }
                 }
 
                 Section("時間") {
