@@ -3,7 +3,7 @@
 讓使用者把 iPhone 或 Apple Watch **沒記錄到的真實步數**（例如跑步機運動、沒帶手機外出）手動寫入「健康」app。
 
 - SwiftUI + HealthKit，最低支援 iOS 17
-- 無伺服器、無廣告、無追蹤、無第三方套件
+- 無伺服器；唯一第三方套件為 Google AdMob（底部橫幅廣告）
 - 三個分頁：**補登**、**紀錄**（可刪除）、**關於**（內含隱私權政策）
 
 ---
@@ -63,7 +63,17 @@
 
 **關鍵字**：步數,計步,健康,補登,跑步機,走路,手動,HealthKit,運動紀錄
 
-**App 隱私權（App Privacy）**：選 **「不蒐集資料（Data Not Collected）」**。依照 Apple 的定義，只有資料離開裝置才算「蒐集」，本 App 的資料都留在裝置上。
+**App 隱私權（App Privacy）**：因為有 AdMob 廣告，請選「**會蒐集資料**」並勾選：
+
+| 資料類型 | 用途 | 與使用者身分連結 | 用於追蹤 |
+|---|---|---|---|
+| 識別碼 → 裝置 ID | 第三方廣告 | 否 | **是** |
+| 使用資料 → 廣告資料 | 第三方廣告 | 否 | **是** |
+| 使用資料 → 產品互動 | 第三方廣告、分析 | 否 | 否 |
+| 位置 → 大略位置 | 第三方廣告 | 否 | 否 |
+| 診斷 → 當機資料、效能資料 | 分析 | 否 | 否 |
+
+「健康與健身」**不要勾**，因為健康資料沒有離開裝置。
 
 **審核備註（App Review Notes）**，請用英文填寫：
 
@@ -76,8 +86,10 @@ did not record (e.g. treadmill workouts or walks without carrying the phone).
 - Built-in plausibility limits: max 50,000 steps per entry, max 220 steps
   per minute, only the last 30 days, no future dates.
 - Users can review and delete every entry the app wrote (History tab).
-- No server, no ads, no analytics, no third-party SDKs. Health data never
-  leaves the device and is not stored in iCloud.
+- Health data never leaves the device, is not stored in iCloud and is
+  NEVER shared with the ad SDK. The only third-party SDK is Google AdMob
+  (one banner at the bottom). ATT permission is requested before any
+  personalized ads; if declined, only non-personalized ads are shown.
 - Privacy policy is available in-app (About tab) and at the URL provided.
 
 How to test: tap "授權存取" to grant Health access, enter steps and a time
@@ -90,7 +102,9 @@ or the Health app.
 | 審核指南 | 規定 | 本 App 的做法 |
 |---|---|---|
 | 5.1.3(ii) | 不得把錯誤或不實資料寫入 HealthKit | 只補登真實步數，有步數上限、步頻上限、日期範圍限制，並標記為「手動輸入」 |
-| 5.1.3(i) | 健康資料不得用於廣告、行銷或資料探勘，也不得揭露給第三方 | 沒有廣告、追蹤或第三方 SDK，資料不離開裝置 |
+| 5.1.3(i) | 健康資料不得用於廣告、行銷或資料探勘，也不得揭露給第三方 | 廣告 SDK 完全接觸不到健康資料，健康資料不離開裝置 |
+| 5.1.2 / ATT | 追蹤使用者前要取得同意 | 啟動廣告前先顯示 ATT 視窗；拒絕就只顯示非個人化廣告 |
+| 3.2.2 / 4.0 | 廣告不得干擾主要功能 | 只放底部橫幅，沒有全螢幕或插頁廣告 |
 | 5.1.3(iii) | 不得把個人健康資訊存放在 iCloud | 不使用 iCloud |
 | 5.1.1(i) | App Store Connect 和 App 內都要有隱私權政策 | 「關於」頁內附隱私權政策，另有 `PRIVACY_POLICY.md` 可以上傳成網頁 |
 | 5.1.1(ii) | 權限用途說明要清楚 | 讀寫健康資料的說明字串都寫明用途 |
@@ -98,7 +112,7 @@ or the Health app.
 | 2.5.1 | 要使用公開 API，HealthKit 要用在健康相關功能 | 只使用公開的 HealthKit API，且是核心功能 |
 | 2.3 | 中繼資料要正確 | 描述如實說明用途，沒有「刷步數」之類的字眼 |
 | 4.2 | 最低功能要求 | 有補登、紀錄、刪除、今日總步數等完整功能 |
-| 隱私權清單 | 需要 `PrivacyInfo.xcprivacy` | 已附上，宣告不追蹤、不蒐集 |
+| 隱私權清單 | 需要 `PrivacyInfo.xcprivacy` | 已附上，宣告廣告用途的裝置 ID、廣告資料與產品互動 |
 | 強制更新 | 版本檢查不得蒐集使用者資料 | 只向 Apple 的 App Store 查詢公開版本號，不傳送使用者資料；沒有網路或尚未上架時不會擋住使用者 |
 | 出口加密 | 需要申報 | 已設定 `ITSAppUsesNonExemptEncryption = NO`，上傳時不會再問 |
 
@@ -106,9 +120,25 @@ or the Health app.
 
 - 不要在 App 名稱、描述、截圖或關鍵字使用「刷步數」「改步數」「步數作弊」「保險步數」等字眼。
 - 不要拿掉或放寬步數上限、步頻上限等限制。
-- 不要加入第三方廣告，尤其是定位修改、作弊或越獄工具的廣告。
+- 不要另外加入定位修改、作弊或越獄工具的廣告，也不要加全螢幕或「寫入後跳廣告」的設計。
 - 不要引導使用者到 App Store 以外的地方下載軟體。
 - 不要把健康資料上傳到伺服器（如果以後要上傳，必須更新隱私權政策與 App Privacy 問卷）。
+
+## 廣告（Google AdMob）
+
+目前使用的是 **Google 官方測試廣告 ID**，畫面上會顯示「Test Ad」，不會產生收益。上架前請換成你自己的 ID：
+
+1. 到 https://admob.google.com 註冊，填好付款與稅務資料。
+2. 新增應用程式（iOS，可以先選「尚未上架」），取得 **App ID**（`ca-app-pub-xxxxxxxx~yyyyyyyy`）。
+3. 新增「橫幅」廣告單元，取得 **廣告單元 ID**（`ca-app-pub-xxxxxxxx/zzzzzzzz`）。
+4. 把 App ID 填進專案根目錄的 `Info.plist` 裡的 `GADApplicationIdentifier`。
+5. 把廣告單元 ID 填進 `StepLogger/AdsManager.swift` 裡的 `AdConfig.bannerUnitID`。
+6. App 上架後，回到 AdMob 把應用程式連結到 App Store 頁面，並依照 AdMob 的指示設定 **app-ads.txt**（需要放在你的開發者網站上）。
+
+注意：
+- **不要點自己的正式廣告**，否則 AdMob 可能會停用帳號。測試時請用測試 ID，或在 AdMob 後台把自己的 iPhone 加為測試裝置。
+- 如果要在歐洲或英國上架，還需要在 AdMob 後台設定「隱私權與訊息」的 GDPR 同意視窗。只在台灣上架可以先略過。
+- AdMob 累積滿 US$100 才會付款。
 
 ## 強制更新怎麼運作
 
@@ -125,6 +155,7 @@ App 每次開啟或回到前景時，會向 App Store 查詢最新版本。只�
 StepLogger/
 ├── StepLogger.xcodeproj/          Xcode 專案
 ├── StepLogger.entitlements        HealthKit 權限
+├── Info.plist                     AdMob App ID、追蹤授權說明
 ├── StepLogger/
 │   ├── StepLoggerApp.swift        App 進入點
 │   ├── HealthKitManager.swift     HealthKit 讀寫、驗證規則
@@ -133,6 +164,7 @@ StepLogger/
 │   ├── HistoryView.swift          紀錄頁（可刪除）
 │   ├── AboutView.swift            關於與隱私權政策
 │   ├── UpdateChecker.swift        強制更新
+│   ├── AdsManager.swift           AdMob 橫幅廣告與追蹤授權
 │   ├── PrivacyInfo.xcprivacy      隱私權清單
 │   └── Assets.xcassets/           App 圖示
 ├── PRIVACY_POLICY.md              隱私權政策（請放到公開網頁）
