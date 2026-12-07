@@ -2,10 +2,15 @@ import SwiftUI
 import AppTrackingTransparency
 import GoogleMobileAds
 
-/// 廣告設定：拿到 AdMob 正式 ID 後，替換這裡和 Info.plist 的 GADApplicationIdentifier
+/// 廣告設定（AdMob App ID 在 Info.plist 的 GADApplicationIdentifier）
 enum AdConfig {
-    /// 目前是 Google 官方「測試用」橫幅廣告 ID
+    #if DEBUG
+    /// 開發時用 Google 官方測試廣告，避免誤點自己的正式廣告
     static let bannerUnitID = "ca-app-pub-3940256099942544/2435281174"
+    #else
+    /// 正式橫幅廣告單元：步數補登 / 主畫面底部橫幅
+    static let bannerUnitID = "ca-app-pub-3251573420828105/6619327664"
+    #endif
 }
 
 /// 負責追蹤授權（ATT）與啟動 Google Mobile Ads SDK。
