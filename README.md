@@ -126,7 +126,12 @@ or the Health app.
 
 ## 廣告（Google AdMob）
 
-目前使用的是 **Google 官方測試廣告 ID**，畫面上會顯示「Test Ad」，不會產生收益。上架前請換成你自己的 ID：
+已設定正式 ID：
+
+- App ID：`ca-app-pub-3251573420828105~1391438750`（在 `Info.plist`）
+- 橫幅廣告單元 ID：`ca-app-pub-3251573420828105/6619327664`（在 `StepLogger/AdsManager.swift`；Debug 編譯時自動改用 Google 測試廣告）
+
+如果要換帳號或新增廣告單元，步驟如下：
 
 1. 到 https://admob.google.com 註冊，填好付款與稅務資料。
 2. 新增應用程式（iOS，可以先選「尚未上架」），取得 **App ID**（`ca-app-pub-xxxxxxxx~yyyyyyyy`）。

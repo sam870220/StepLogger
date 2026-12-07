@@ -2,9 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- AdMob App ID：目前為 Google 官方測試 ID，上架前請換成你自己的 -->
+	<!-- AdMob App ID：步數補登 -->
 	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<string>ca-app-pub-3251573420828105~1391438750</string>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>允許後，廣告會更符合你的興趣。你的「健康」資料絕不會用於廣告。</string>
 	<key>SKAdNetworkItems</key>
