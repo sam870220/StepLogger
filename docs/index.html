@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>步數補登 – 官方網站</title>
+<meta name="claude:search" content="步數補登 iPhone App 的官方網站，介紹如何把沒帶手機時走的真實步數手動補進「健康」App。頁面以粉橘色漸層為主色，有手機畫面示意、功能介紹、使用步驟、常見問題與聯絡方式。類似 App 產品介紹頁或 Landing page。">
+<meta name="description" content="跑步機上運動、出門忘了帶手機？「步數補登」讓你把真實走過的步數，手動補進 iPhone「健康」App。">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, plain, trustworthy — a small indie fitness app
+   IDEA: a trail of footprints that walks off the page into the phone
+   PICTURE: the real app screen in a phone, with a dotted footprint trail leading to it
+   COLOUR and TYPE: the app icon's pink→orange on warm white; night = deep plum. Noto Sans TC 900/400
+   LAYOUT: hero (words + phone), features, 3 steps, honesty note, FAQ, contact, footer */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fffaf6,#1d1220);--ink:light-dark(#2a1a22,#f7ecef);--soft:light-dark(#6d5a63,#c9b6be);
+  --card:light-dark(#ffffff,#2a1b2e);--line:light-dark(#f1e2e4,#3d2a40);
+  --pink:#ff5e80;--orange:#ff9554;--grad:linear-gradient(135deg,#ff5e80,#ff9554)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC",system-ui,-apple-system,"PingFang TC",sans-serif;overflow-x:clip}
+a{color:var(--pink)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px)}
+.band{padding:clamp(48px,7vw,96px) 0}
+h1,h2,h3{line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,6vw,58px);font-weight:900;letter-spacing:-.01em}
+h2{font-size:clamp(28px,4vw,40px);font-weight:900;margin-bottom:14px}
+h3{font-size:19px;font-weight:700;margin-bottom:6px}
+p{margin:0 0 12px}
+.lead{font-size:clamp(17px,2vw,20px);color:var(--soft);max-width:34em}
+
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;color:var(--ink);text-decoration:none;font-size:18px}
+.brand img{width:32px;height:32px;border-radius:8px}
+.links{margin-left:auto;display:flex;gap:18px;overflow-x:auto;white-space:nowrap}
+.links a{color:var(--soft);text-decoration:none;font-size:15px;padding:8px 0}
+.links a:hover{color:var(--ink)}
+
+/* hero */
+.hero{background:radial-gradient(1200px 500px at 85% 0%,color-mix(in srgb,var(--orange) 22%,transparent),transparent 70%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,64px);align-items:center}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 10px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:700;text-decoration:none;font-size:16px}
+.btn.primary{background:var(--grad);color:#fff;box-shadow:0 10px 24px -10px #ff5e80}
+.btn.ghost{border:2px solid var(--line);color:var(--ink)}
+.note{font-size:14px;color:var(--soft)}
+.stage{position:relative;min-height:540px;display:grid;place-items:center}
+.trail{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+
+/* phone */
+.phone{position:relative;width:min(300px,78vw);aspect-ratio:9/19;background:#111;border-radius:44px;padding:12px;box-shadow:0 40px 60px -30px rgba(80,20,40,.55),inset 0 0 0 2px #333}
+.screen{height:100%;border-radius:34px;background:#f2f2f7;color:#1c1c1e;overflow:hidden;display:flex;flex-direction:column;font-size:12px}
+.notch{width:90px;height:24px;background:#111;border-radius:0 0 14px 14px;margin:0 auto}
+.ttl{font-weight:900;font-size:22px;padding:6px 16px 4px}
+.grp{background:#fff;margin:6px 12px;border-radius:12px;padding:10px}
+.cap{color:#8e8e93;font-size:10px;margin:8px 22px 0}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.chip{border-radius:8px;background:#e9e9ee;text-align:center;padding:6px 0;font-weight:700;font-variant-numeric:tabular-nums}
+.chip.on{background:#ffe1e8;color:#e8436a}
+.write{background:#fff;margin:8px 12px;border-radius:12px;text-align:center;padding:10px;color:#e8436a;font-weight:700}
+.tip{margin:6px 12px;border-radius:12px;padding:10px 12px;background:var(--grad);color:#fff;display:flex;gap:8px;align-items:center}
+.tip b{display:block;font-size:13px}
+.ad{margin-top:auto;background:#e5e5ea;color:#8e8e93;text-align:center;padding:10px;font-size:10px}
+
+/* features */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:18px;margin-top:30px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+.ico{width:46px;height:46px;border-radius:14px;background:var(--grad);display:grid;place-items:center;margin-bottom:14px}
+.ico svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card p{color:var(--soft);margin:0}
+
+/* steps */
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:24px;margin-top:30px;padding:0;list-style:none}
+.steps li{position:relative;padding-top:58px}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;top:0;left:0;width:44px;height:44px;border-radius:50%;background:var(--grad);color:#fff;font-weight:900;font-size:20px;display:grid;place-items:center}
+.steps p{color:var(--soft)}
+
+/* honesty */
+.honest{background:var(--grad);color:#fff}
+.honest .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.honest ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.honest li{background:rgba(255,255,255,.16);border-radius:14px;padding:12px 16px}
+.honest p{opacity:.95}
+
+/* faq */
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 20px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700;padding:18px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--pink);font-size:22px;line-height:1}
+details[open] summary::after{content:"−"}
+details p{color:var(--soft);padding-bottom:16px;margin:0}
+summary:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+
+/* contact & footer */
+.contact{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(24px,4vw,40px)}
+.mail{font-size:clamp(18px,2.4vw,24px);font-weight:900;word-break:break-all}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--soft);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between}
+footer a{color:var(--soft)}
+
+@media(max-width:860px){
+  .hero .wrap,.honest .wrap{grid-template-columns:minmax(0,1fr)}
+  .stage{min-height:480px}
+  .contact{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){.links a:not(.keep){display:none}}
+@media(prefers-reduced-motion:no-preference){
+  .foot{opacity:0;animation:step .5s ease forwards}
+  @keyframes step{to{opacity:.9}}
+}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="brand" href="#top"><img src="icon.png" alt="">步數補登</a>
+  <div class="links">
+    <a href="#features">功能</a>
+    <a href="#how">使用方式</a>
+    <a href="#faq">常見問題</a>
+    <a class="keep" href="#contact">聯絡</a>
+    <a class="keep" href="privacy.html">隱私權</a>
+  </div>
+</div></nav>
+
+<header class="hero band" id="top"><div class="wrap">
+  <div>
+    <h1>沒帶手機走的路，<br>也算數。</h1>
+    <p class="lead" style="margin-top:18px">跑步機上運動、出門忘了帶手機、Apple Watch 沒電了……「步數補登」讓你把<strong>真實走過</strong>的步數，手動補進 iPhone「健康」App。</p>
+    <div class="cta">
+      <a class="btn primary" href="#download">App Store 即將上架</a>
+      <a class="btn ghost" href="#features">看看功能</a>
+    </div>
+    <p class="note">免費使用・支援 iOS 17 以上的 iPhone</p>
+  </div>
+  <div class="stage" aria-hidden="true">
+    <svg class="trail" viewBox="0 0 400 540" preserveAspectRatio="xMidYMid meet" id="trail"></svg>
+    <div class="phone"><div class="screen">
+      <div class="notch"></div>
+      <div class="ttl">補登步數</div>
+      <div class="grp"><div style="color:#8e8e93;font-size:10px">今天總步數</div><div style="font-size:26px;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent">6,482</div></div>
+      <div class="cap">步數</div>
+      <div class="grp"><div class="chips">
+        <div class="chip">100</div><div class="chip">500</div><div class="chip">1,000</div>
+        <div class="chip on">3,000</div><div class="chip">10,000</div><div class="chip">自訂</div>
+      </div></div>
+      <div class="cap">將記錄為剛剛 30 分鐘內走完（自動估算）・<span style="color:#e8436a">調整</span></div>
+      <div class="write">寫入「健康」</div>
+      <div class="tip"><span style="font-size:20px">☕️</span><span><b>支持作者</b>覺得好用？請作者喝杯咖啡</span></div>
+      <div class="ad">廣告</div>
+    </div></div>
+  </div>
+</div></header>
+
+<section class="band" id="features"><div class="wrap">
+  <h2>簡單、誠實、只做一件事</h2>
+  <p class="lead">打開 App，選步數、選時間，按一下就寫入「健康」。</p>
+  <div class="grid" id="feat"></div>
+</div></section>
+
+<section class="band" id="how" style="padding-top:0"><div class="wrap">
+  <h2>三步完成補登</h2>
+  <ol class="steps">
+    <li><h3>授權「健康」</h3><p>第一次開啟時，允許 App 寫入「步數」。只會存取步數，不碰其他健康資料。</p></li>
+    <li><h3>選步數與時間</h3><p>點選 100、500、1,000、3,000、10,000 或自訂步數，時間會依步數自動估算，不用另外設定。</p></li>
+    <li><h3>按「寫入」</h3><p>步數會以「手動輸入」標示寫進「健康」。按右上角的紀錄按鈕，可以隨時查看或刪除。</p></li>
+  </ol>
+</div></section>
+
+<section class="honest band"><div class="wrap">
+  <div>
+    <h2>只補登你真正走過的路</h2>
+    <p>「步數補登」是用來補上裝置漏記的步數，不是用來灌步數。為了讓資料保持真實，App 內建合理性限制：</p>
+  </div>
+  <ul>
+    <li>每筆紀錄都在「健康」中標示為「手動輸入」</li>
+    <li>單筆最多 50,000 步，每分鐘不超過 220 步</li>
+    <li>不能補登未來的時間，也沒有自動補登</li>
+    <li>請勿用於保險、公司健康獎勵或任何回饋活動作假</li>
+  </ul>
+</div></section>
+
+<section class="band" id="faq"><div class="wrap" style="max-width:860px">
+  <h2>常見問題</h2>
+  <div id="qa" style="margin-top:24px"></div>
+</div></section>
+
+<section class="band" id="download" style="padding-top:0"><div class="wrap">
+  <div class="contact" id="contact">
+    <div>
+      <h2 style="margin-bottom:8px">即將在 App Store 上架</h2>
+      <p class="note" style="font-size:16px">上架後會在這裡放上下載連結。有任何問題、建議或想合作，歡迎來信：</p>
+      <div class="mail">jkfhahaha@gmail.com</div>
+    </div>
+    <a class="btn primary" href="mailto:jkfhahaha@gmail.com?subject=%E6%AD%A5%E6%95%B8%E8%A3%9C%E7%99%BB%20%E6%84%8F%E8%A6%8B%E5%9B%9E%E9%A5%8B">寄信給作者</a>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <span>© 2026 步數補登</span>
+  <span><a href="privacy.html">隱私權政策</a>・<a href="#contact">支援與聯絡</a></span>
+  <span>Apple、iPhone、Apple Watch 與 App Store 是 Apple Inc. 的商標。</span>
+</div></footer>
+
+<script>
+{
+const feats=[
+  ['快速選擇步數','100、500、1,000、3,000、10,000 一鍵選擇，也能自訂任何步數。','<path d="M4 7h16M4 12h10M4 17h6"/>'],
+  ['時間自動估算','選好步數就自動換算時間（每分鐘約 100 步），畫面只留步數，需要時再點「調整」。','<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'],
+  ['紀錄可查可刪','App 寫入的每一筆都看得到，向左滑就能刪除，「健康」裡的資料也一併移除。','<path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"/>'],
+  ['資料留在手機','沒有伺服器，健康資料只存在你的 iPhone 與「健康」App，不會提供給廣告。','<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>'],
+  ['保持最新版本','有新版本時會提醒你更新，確保功能與安全性都是最新的。','<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'],
+  ['意見回饋一鍵寄出','App 內直接寄信給作者，自動附上版本資訊，問題回報更快。','<path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/>']
+];
+document.getElementById('feat').innerHTML=feats.map(([t,d,i])=>`<div class="card"><div class="ico"><svg viewBox="0 0 24 24">${i}</svg></div><h3>${t}</h3><p>${d}</p></div>`).join('');
+
+const qa=[
+  ['為什麼一定要選時間？','「健康」的步數都有發生時間。選擇你實際走路的時間長度，資料才會正確，也能避免和 iPhone 已記錄的步數重複計算。'],
+  ['補登的步數會跟 iPhone 記錄的重複嗎？','如果同一時段 iPhone 或 Apple Watch 已有記錄，「健康」會依資料來源的優先順序去除重疊，不會重複加總。所以請補登裝置沒有記到的時段。'],
+  ['可以設定每天自動加步數嗎？','不行。自動加步數會寫入不實資料，也違反 Apple 的規定。之後會提供「定時提醒」，由你確認有走路後再一鍵補登。'],
+  ['要怎麼刪除補登的資料？','在 App 右上角打開「補登紀錄」，向左滑即可刪除；也可以在「健康」App 的步數資料中刪除。'],
+  ['App 會收集我的資料嗎？','健康資料只存在你的裝置，不會上傳。App 使用 Google AdMob 顯示廣告，AdMob 可能會使用裝置識別碼等資訊，詳見隱私權政策。'],
+  ['「支持作者」是什麼？','完全自願的小額打賞，透過 Apple 付款，不會解鎖任何功能，所有功能都免費。']
+];
+document.getElementById('qa').innerHTML=qa.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+
+const ns='http://www.w3.org/2000/svg',svg=document.getElementById('trail');
+const pts=[[-40,540],[-14,488],[-34,436],[-6,384],[-26,332],[2,280],[-18,228]];
+svg.innerHTML=pts.map(([x,y],i)=>{const r=i%2?14:-14;return `<g class="foot" style="animation-delay:${i*.18}s" transform="translate(${x+(i%2?10:-10)} ${y}) rotate(${r})"><ellipse rx="9" ry="14" fill="url(#g)"/><circle cx="-5" cy="-19" r="3.4" fill="url(#g)"/><circle cx="1" cy="-21" r="3.2" fill="url(#g)"/><circle cx="6" cy="-18" r="2.8" fill="url(#g)"/></g>`}).join('')+
+`<defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ff5e80"/><stop offset="1" stop-color="#ff9554"/></linearGradient></defs>`;
+}
+</script>
+</body>
+</html>
