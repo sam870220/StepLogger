@@ -1,0 +1,52 @@
+name: App Store screenshots
+
+# 手動執行：在 iPhone 16 Pro Max（6.9 吋）模擬器上自動截圖，存到 appstore/screenshots/
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  screenshots:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build for simulator (Debug)
+        run: |
+          xcodebuild -project StepLogger.xcodeproj -scheme StepLogger \
+            -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+
+      - name: Boot iPhone 16 Pro Max and take screenshots
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          ids=[x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name']=='iPhone 16 Pro Max']
+          print(ids[-1])")
+          echo "Simulator: $UDID"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/StepLogger.app
+          mkdir -p appstore/screenshots
+          for s in main history settings; do
+            xcrun simctl launch "$UDID" com.jkfhahaha.steplogger -demo "$s" -AppleLanguages "(zh-Hant)" -AppleLocale zh_TW
+            sleep 10
+            xcrun simctl io "$UDID" screenshot "appstore/screenshots/$s.png"
+            xcrun simctl terminate "$UDID" com.jkfhahaha.steplogger || true
+            sleep 2
+          done
+          ls -la appstore/screenshots
+
+      - name: Commit screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add appstore/screenshots
+          git commit -m "Update App Store screenshots [skip ci]" || echo "no changes"
+          git push
