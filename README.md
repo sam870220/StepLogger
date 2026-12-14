@@ -104,6 +104,7 @@ or the Health app.
 | 5.1.3(ii) | 不得把錯誤或不實資料寫入 HealthKit | 只補登真實步數，有步數上限、步頻上限、日期範圍限制，並標記為「手動輸入」 |
 | 5.1.3(i) | 健康資料不得用於廣告、行銷或資料探勘，也不得揭露給第三方 | 廣告 SDK 完全接觸不到健康資料，健康資料不離開裝置 |
 | 5.1.2 / ATT | 追蹤使用者前要取得同意 | 啟動廣告前先顯示 ATT 視窗；拒絕就只顯示非個人化廣告 |
+| 4.5.4 | 推播不得強制、行銷推播須取得同意並可關閉 | 只在使用者開啟提醒或消息時才詢問權限；行銷推播只送 `news` 主題，預設關閉、可隨時關閉 |
 | 3.1.1 | App 內打賞必須使用 App 內購買，且不得解鎖功能 | 使用 StoreKit 消耗性項目，頁面註明自願、不解鎖功能；沒有任何外部付款連結 |
 | 5.6.1 | 評分須使用系統 API | 使用系統內建 `requestReview`，不自訂評分彈窗 |
 | 3.2.2 / 4.0 | 廣告不得干擾主要功能 | 只放底部橫幅，沒有全螢幕或插頁廣告 |
@@ -169,6 +170,29 @@ or the Health app.
 
 注意：用 Sideloadly 安裝的測試版沒辦法載入打賞項目，會顯示「目前無法載入打賞項目」，這是正常的。要測試打賞，請用 TestFlight（使用沙盒帳號，不會真的扣款）。
 
+## 每日補登提醒與遠端推播
+
+**每日補登提醒（本機通知）**：主畫面左上角 🔔 →「每日補登提醒」，設定時間與常用步數。時間到會通知「今天有沒有沒帶手機去運動？」，按「補登 3,000 步」才會寫入（會開啟 App 並顯示結果），按「今天沒有」就略過。不需要伺服器，測試版也能用。
+
+**遠端推播（Firebase Cloud Messaging）**：程式已做好，加入設定檔前會自動停用。啟用步驟（需付費 Apple 開發者帳號）：
+
+1. 到 https://console.firebase.google.com 用你的 Google 帳號建立專案（可與 AdMob 同一帳號）。
+2. 新增 iOS 應用程式，Bundle ID 填你正式的 Bundle ID，下載 **GoogleService-Info.plist**，放到 `StepLogger/` 資料夾。
+3. 到 Apple 開發者網站 → Certificates, IDs & Profiles → Keys → 建立一把勾選 **Apple Push Notifications service (APNs)** 的金鑰，下載 .p8 檔（**只能下載一次，請妥善保存，不要上傳到 GitHub**）。
+4. Firebase 專案設定 → 雲端通訊 → Apple 應用程式設定 → 上傳 APNs 驗證金鑰（填 Key ID 與 Team ID）。
+5. Xcode → Signing & Capabilities → 「+ Capability」加入 **Push Notifications**。
+
+**發送推播**：Firebase 主控台 → Messaging → 新增廣告活動 → 通知 → 目標選「主題」：
+
+| 主題 | 誰會收到 | 適合發送 |
+|---|---|---|
+| `updates` | 所有允許通知的使用者 | 新版本、重要公告 |
+| `news` | 只有在設定中**主動開啟**「最新消息與活動」的人 | 新功能介紹、活動 |
+
+依審核指南 4.5.4，行銷、宣傳類推播只能發給 `news` 主題。推播內容不得推廣定位修改等違反服務條款的工具，也不要引導使用者到 App Store 以外下載軟體。
+
+**App 隱私權問卷**：使用推播後，在「識別碼 → 裝置 ID」的用途中再勾選「App 功能」。
+
 ## 強制更新怎麼運作
 
 App 每次開啟或回到前景時，會向 App Store 查詢最新版本。只要 App Store 上的版本號比手機上的新，就會顯示一個無法關閉的畫面，要求使用者前往 App Store 更新。
@@ -195,6 +219,8 @@ StepLogger/
 │   ├── UpdateChecker.swift        強制更新
 │   ├── AdsManager.swift           AdMob 橫幅廣告與追蹤授權
 │   ├── SupportViews.swift         支持作者（打賞）、意見回饋、評分
+│   ├── NotificationManager.swift  每日提醒、推播（Firebase）、通知按鈕處理
+│   ├── SettingsView.swift         提醒與通知設定
 │   ├── PrivacyInfo.xcprivacy      隱私權清單
 │   └── Assets.xcassets/           App 圖示
 ├── PRIVACY_POLICY.md              隱私權政策（請放到公開網頁）
