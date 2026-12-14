@@ -57,6 +57,7 @@ final class HealthKitManager: ObservableObject {
     // MARK: - 權限
 
     func refreshAuthorizationStatus() {
+        if DemoMode.isOn { applyDemo(); return }
         guard isAvailable else { return }
         authStatus = store.authorizationStatus(for: stepType)
     }
@@ -111,10 +112,28 @@ final class HealthKitManager: ObservableObject {
         await reload()
     }
 
+    // MARK: - 示範資料（只用於截圖）
+
+    private func applyDemo() {
+        authStatus = .sharingAuthorized
+        todayTotal = 6_482
+        let now = Date.now
+        let samples: [(Int, Double, Int)] = [(3_000, 2, 30), (1_000, 26, 10), (5_000, 50, 50), (3_000, 74, 30)]
+        entries = samples.map { steps, hoursAgo, minutes in
+            let end = now.addingTimeInterval(-hoursAgo * 3600)
+            let start = end.addingTimeInterval(-Double(minutes) * 60)
+            let sample = HKQuantitySample(type: stepType,
+                                          quantity: HKQuantity(unit: .count(), doubleValue: Double(steps)),
+                                          start: start, end: end)
+            return StepEntry(id: sample.uuid, steps: steps, start: start, end: end, sample: sample)
+        }
+    }
+
     // MARK: - 讀取
 
     /// 重新讀取本 app 寫入的紀錄與今日總步數
     func reload() async {
+        if DemoMode.isOn { applyDemo(); return }
         guard isAvailable else { return }
 
         // 只查「本 app」寫入的資料（即使使用者拒絕讀取權限，仍可讀到自己寫入的資料）

@@ -194,6 +194,15 @@ struct AddEntryView: View {
             .sheet(isPresented: $showAbout) { AboutView() }
             .sheet(isPresented: $showSettings) { SettingsView() }
             .onAppear(perform: consumeNotificationActions)
+            .onAppear {
+                guard let screen = DemoMode.screen else { return }
+                preselect(3_000)
+                if screen == "history" { showHistory = true }
+                if screen == "settings" {
+                    UserDefaults.standard.set(true, forKey: NotifyKeys.reminderEnabled)
+                    showSettings = true
+                }
+            }
             .onChange(of: notifier.pendingQuickLog) { _, _ in consumeNotificationActions() }
             .onChange(of: notifier.pendingPreselect) { _, _ in consumeNotificationActions() }
             .alert(alertTitle, isPresented: $showAlert) {

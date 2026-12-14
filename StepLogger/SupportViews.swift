@@ -5,6 +5,8 @@ import StoreKit
 
 /// App 內購買的「消耗性項目」產品 ID，需在 App Store Connect 建立同名項目
 enum TipConfig {
+    /// 簽署「付費 App 協議」並在 App Store Connect 建好打賞項目後，改成 true 即可開放打賞
+    static let enabled = false
     static let productIDs = [
         "steplogger.tip.small",   // 例如 NT$30：請作者喝杯咖啡
         "steplogger.tip.medium",  // 例如 NT$90：請作者吃頓午餐
@@ -22,6 +24,7 @@ struct SupportSection: View {
 
     var body: some View {
         Section {
+            if TipConfig.enabled {
             Button {
                 showTipJar = true
             } label: {
@@ -46,6 +49,7 @@ struct SupportSection: View {
             .buttonStyle(.plain)
             .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
             .listRowBackground(Color.clear)
+            }
 
             HStack(spacing: 10) {
                 Button {

@@ -21,7 +21,7 @@ final class AdsManager: ObservableObject {
     private var started = false
 
     func start() async {
-        guard !started else { return }
+        guard !started, !DemoMode.isOn else { return }
         started = true
 
         // 等畫面穩定後再詢問，系統規定 App 必須在前景才會顯示 ATT 視窗
