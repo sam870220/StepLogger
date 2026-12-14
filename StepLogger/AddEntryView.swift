@@ -197,10 +197,13 @@ struct AddEntryView: View {
             .onAppear {
                 guard let screen = DemoMode.screen else { return }
                 preselect(3_000)
-                if screen == "history" { showHistory = true }
                 if screen == "settings" {
                     UserDefaults.standard.set(true, forKey: NotifyKeys.reminderEnabled)
-                    showSettings = true
+                }
+                Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(1.5))   // 等主畫面出現後再開啟 sheet
+                    if screen == "history" { showHistory = true }
+                    if screen == "settings" { showSettings = true }
                 }
             }
             .onChange(of: notifier.pendingQuickLog) { _, _ in consumeNotificationActions() }
