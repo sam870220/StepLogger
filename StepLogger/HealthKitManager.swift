@@ -148,7 +148,7 @@ final class HealthKitManager: ObservableObject {
             predicate: .quantitySample(type: stepType, predicate: range),
             options: .cumulativeSum
         )
-        guard let sum = try await descriptor.result(for: store)?.sumQuantity() else { return nil }
+        guard let sum = try await descriptor.result(for: store)?.sumQuantity() else { return 0 }
         return Int(sum.doubleValue(for: .count()))
     }
 }

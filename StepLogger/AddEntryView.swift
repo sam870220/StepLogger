@@ -4,15 +4,20 @@ struct AddEntryView: View {
     @EnvironmentObject private var health: HealthKitManager
 
     static let stepPresets = [100, 500, 1_000, 3_000, 10_000]
-    static let durationPresets = [15, 30, 60]
+    /// 一般步行大約每分鐘 100 步，用來自動估算時間
+    static let estimatedStepsPerMinute = 100
+    static let maxMinutes = 600
 
+    @Environment(\.scenePhase) private var scenePhase
     @State private var stepsText = ""
     @State private var customSteps = false
-    @State private var minutes = 30
-    @State private var customMinutesText = ""
-    @State private var customDuration = false
+    @State private var minutes = 1
+    @State private var autoDuration = true
+    @State private var showDurationEditor = false
     @State private var isSaving = false
 
+    @ObservedObject private var notifier = NotificationManager.shared
+    @State private var showSettings = false
     @State private var showHistory = false
     @State private var showAbout = false
     @State private var showAlert = false
@@ -20,19 +25,28 @@ struct AddEntryView: View {
     @State private var alertMessage = ""
 
     @FocusState private var focus: Field?
-    private enum Field { case steps, minutes }
+    private enum Field { case steps }
 
     private var steps: Int? {
         guard let value = Int(stepsText.filter(\.isNumber)), value > 0 else { return nil }
         return value
     }
 
-    private var duration: Int? {
-        if customDuration {
-            guard let value = Int(customMinutesText.filter(\.isNumber)), value > 0 else { return nil }
-            return min(value, 600)
-        }
-        return minutes
+    private var duration: Int? { steps == nil ? nil : minutes }
+
+    /// 依步數估算走了幾分鐘
+    static func estimatedMinutes(for steps: Int) -> Int {
+        let m = Int((Double(steps) / Double(estimatedStepsPerMinute)).rounded(.up))
+        return min(max(m, 1), maxMinutes)
+    }
+
+    private func setMinutes(_ value: Int) {
+        minutes = min(max(value, 1), Self.maxMinutes)
+        autoDuration = false
+    }
+
+    private var durationText: String {
+        minutes >= 60 ? "\(minutes / 60) 小時\(minutes % 60 == 0 ? "" : " \(minutes % 60) 分鐘")" : "\(minutes) 分鐘"
     }
 
     /// 步數相對時長過多時的提示
@@ -40,7 +54,7 @@ struct AddEntryView: View {
         guard let steps, let duration else { return nil }
         guard steps > duration * HealthKitManager.maxStepsPerMinute else { return nil }
         let needed = Int((Double(steps) / Double(HealthKitManager.maxStepsPerMinute)).rounded(.up))
-        return "\(steps.formatted()) 步至少需要走 \(needed) 分鐘，請選擇較長的時間。"
+        return "\(steps.formatted()) 步至少需要走 \(needed) 分鐘，請把時間調長一點。"
     }
 
     private var canSave: Bool {
@@ -50,6 +64,27 @@ struct AddEntryView: View {
     var body: some View {
         NavigationStack {
             Form {
+                // 今天總步數
+                Section {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("今天總步數")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        Text(health.todayTotal.map { $0.formatted() } ?? "—")
+                            .font(.system(size: 46, weight: .heavy, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundStyle(
+                                LinearGradient(colors: [.pink, .orange], startPoint: .leading, endPoint: .trailing)
+                            )
+                            .contentTransition(.numericText())
+                            .animation(.snappy, value: health.todayTotal)
+                        Text("包含 iPhone、Apple Watch 與補登的所有步數，下拉可重新整理")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, 4)
+                }
+
                 if !health.canWrite {
                     Section { AuthorizationBanner() }
                 }
@@ -78,37 +113,40 @@ struct AddEntryView: View {
                     }
                 } header: {
                     Text("步數")
+                } footer: {
+                    if steps != nil {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text("將記錄為剛剛 \(durationText)內走完\(autoDuration ? "（自動估算）" : "")")
+                            Button(showDurationEditor ? "收起" : "調整") {
+                                withAnimation { showDurationEditor.toggle() }
+                            }
+                            .font(.footnote.bold())
+                        }
+                    } else {
+                        Text("請只補登實際走過、但裝置沒有記錄到的步數。")
+                    }
                 }
 
-                // 走了多久（結束時間為現在）
-                Section {
-                    chipGrid {
-                        ForEach(Self.durationPresets, id: \.self) { value in
-                            chip("\(value) 分", selected: !customDuration && minutes == value) {
-                                customDuration = false
-                                minutes = value
-                                focus = nil
+                if showDurationEditor, steps != nil {
+                    Section {
+                        Stepper {
+                            Text(durationText).font(.title3.bold().monospacedDigit())
+                        } onIncrement: {
+                            setMinutes(minutes + (minutes < 10 ? 1 : 5))
+                        } onDecrement: {
+                            setMinutes(minutes - (minutes <= 10 ? 1 : 5))
+                        }
+                        if !autoDuration, let steps {
+                            Button("改回自動估算（約 \(Self.estimatedMinutes(for: steps)) 分鐘）") {
+                                autoDuration = true
+                                minutes = Self.estimatedMinutes(for: steps)
                             }
+                            .font(.subheadline)
                         }
-                        chip("自訂", selected: customDuration) {
-                            customDuration = true
-                            customMinutesText = ""
-                            focus = .minutes
-                        }
-                    }
-                    if customDuration {
-                        TextField("輸入分鐘數（最多 600）", text: $customMinutesText)
-                            .keyboardType(.numberPad)
-                            .focused($focus, equals: .minutes)
-                            .font(.title3.monospacedDigit())
-                    }
-                } header: {
-                    Text("走了多久")
-                } footer: {
-                    if let paceHint {
-                        Text(paceHint).foregroundStyle(.orange)
-                    } else {
-                        Text("以「剛剛走完」計算。請只補登實際走過、但裝置沒有記錄到的步數。")
+                    } header: {
+                        Text("走了多久")
+                    } footer: {
+                        if let paceHint { Text(paceHint).foregroundStyle(.orange) }
                     }
                 }
 
@@ -127,10 +165,21 @@ struct AddEntryView: View {
             }
             .navigationTitle("補登步數")
             .scrollDismissesKeyboard(.interactively)
+            .refreshable { await health.reload() }
+            .onChange(of: steps) { _, newSteps in
+                if autoDuration, let newSteps {
+                    minutes = Self.estimatedMinutes(for: newSteps)
+                }
+            }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { Task { await health.reload() } }
+            }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItemGroup(placement: .topBarLeading) {
                     Button { showAbout = true } label: { Image(systemName: "info.circle") }
                         .accessibilityLabel("關於")
+                    Button { showSettings = true } label: { Image(systemName: "bell") }
+                        .accessibilityLabel("提醒與通知設定")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showHistory = true } label: { Image(systemName: "list.bullet") }
@@ -143,6 +192,10 @@ struct AddEntryView: View {
             }
             .sheet(isPresented: $showHistory) { HistoryView().environmentObject(health) }
             .sheet(isPresented: $showAbout) { AboutView() }
+            .sheet(isPresented: $showSettings) { SettingsView() }
+            .onAppear(perform: consumeNotificationActions)
+            .onChange(of: notifier.pendingQuickLog) { _, _ in consumeNotificationActions() }
+            .onChange(of: notifier.pendingPreselect) { _, _ in consumeNotificationActions() }
             .alert(alertTitle, isPresented: $showAlert) {
                 Button("好", role: .cancel) {}
             } message: {
@@ -166,6 +219,27 @@ struct AddEntryView: View {
         }
         .buttonStyle(.bordered)
         .tint(selected ? .pink : .gray)
+    }
+
+    // MARK: - 通知按鈕
+
+    private func preselect(_ value: Int) {
+        customSteps = !Self.stepPresets.contains(value)
+        stepsText = String(value)
+        autoDuration = true
+        minutes = Self.estimatedMinutes(for: value)
+    }
+
+    private func consumeNotificationActions() {
+        if let value = notifier.pendingPreselect {
+            notifier.pendingPreselect = nil
+            preselect(value)
+        }
+        if let value = notifier.pendingQuickLog {
+            notifier.pendingQuickLog = nil
+            preselect(value)
+            save()   // 使用者已在通知上按「補登」確認
+        }
     }
 
     // MARK: - 寫入

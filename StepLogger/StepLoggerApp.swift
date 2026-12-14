@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct StepLoggerApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var health = HealthKitManager()
     @StateObject private var updater = UpdateChecker()
     @StateObject private var ads = AdsManager()
