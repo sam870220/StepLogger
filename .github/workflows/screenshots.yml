@@ -35,8 +35,10 @@ jobs:
           xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/StepLogger.app
           mkdir -p appstore/screenshots
           for s in main history settings; do
+            xcrun simctl terminate "$UDID" com.jkfhahaha.steplogger || true
+            sleep 2
             xcrun simctl launch "$UDID" com.jkfhahaha.steplogger -demo "$s" -AppleLanguages "(zh-Hant)" -AppleLocale zh_TW
-            sleep 10
+            sleep 18
             xcrun simctl io "$UDID" screenshot "appstore/screenshots/$s.png"
             xcrun simctl terminate "$UDID" com.jkfhahaha.steplogger || true
             sleep 2
