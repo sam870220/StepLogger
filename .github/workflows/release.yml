@@ -24,7 +24,17 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           mkdir -p "$RUNNER_TEMP/keys"
-          printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8"
+          KEYFILE="$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8"
+          # 清理 Windows 換行、多餘空白；若沒有 BEGIN/END 標頭則自動補上
+          BODY=$(printf '%s' "$ASC_KEY_P8" | tr -d '\r' | sed 's/-----[A-Z ]*-----//g' | tr -d ' \n\t')
+          {
+            echo "-----BEGIN PRIVATE KEY-----"
+            printf '%s' "$BODY" | fold -w 64
+            echo
+            echo "-----END PRIVATE KEY-----"
+          } > "$KEYFILE"
+          # 只檢查格式，不印出金鑰內容
+          if openssl pkey -in "$KEYFILE" -noout 2>/dev/null; then echo "API key format OK"; else echo "::error::ASC_KEY_P8 格式不正確，請重新貼上 .p8 的完整內容"; exit 1; fi
 
       - name: Archive (automatic signing)
         env:
