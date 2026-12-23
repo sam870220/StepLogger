@@ -41,12 +41,23 @@ struct AdBannerBar: View {
 
     var body: some View {
         if ads.isReady {
-            let size = currentOrientationAnchoredAdaptiveBanner(width: UIScreen.main.bounds.width)
+            // 用 App 視窗寬度（iPad 相容模式下不等於螢幕寬度），避免廣告把畫面撐寬
+            let size = currentOrientationAnchoredAdaptiveBanner(width: Self.windowWidth)
             BannerAdView(adUnitID: AdConfig.bannerUnitID, adSize: size)
                 .frame(width: size.size.width, height: size.size.height)
                 .frame(maxWidth: .infinity)
+                .clipped()
                 .background(.bar)
         }
+    }
+}
+
+extension AdBannerBar {
+    static var windowWidth: CGFloat {
+        let w = UIApplication.shared.connectedScenes
+            .compactMap { ($0 as? UIWindowScene)?.keyWindow?.bounds.width }
+            .first ?? UIScreen.main.bounds.width
+        return min(w, 500)
     }
 }
 

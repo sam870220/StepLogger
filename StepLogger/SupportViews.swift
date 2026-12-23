@@ -23,7 +23,7 @@ struct SupportSection: View {
     @Environment(\.requestReview) private var requestReview
 
     var body: some View {
-        Section {
+        Section("支持與回饋") {
             if TipConfig.enabled {
             Button {
                 showTipJar = true
@@ -51,26 +51,17 @@ struct SupportSection: View {
             .listRowBackground(Color.clear)
             }
 
-            HStack(spacing: 10) {
-                Button {
-                    if let url = FeedbackMail.url() { openURL(url) }
-                } label: {
-                    Label("意見回饋", systemImage: "envelope")
-                        .frame(maxWidth: .infinity, minHeight: 40)
-                }
-                .buttonStyle(.bordered)
-
-                Button {
-                    requestReview()
-                } label: {
-                    Label("評分", systemImage: "star")
-                        .frame(maxWidth: .infinity, minHeight: 40)
-                }
-                .buttonStyle(.bordered)
+            Button {
+                if let url = FeedbackMail.url() { openURL(url) }
+            } label: {
+                Label("意見回饋", systemImage: "envelope")
             }
-            .tint(.pink)
-            .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
-            .listRowBackground(Color.clear)
+
+            Button {
+                requestReview()
+            } label: {
+                Label("為 App 評分", systemImage: "star")
+            }
         }
         .sheet(isPresented: $showTipJar) { TipJarView() }
     }
