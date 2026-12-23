@@ -1,0 +1,53 @@
+name: iPad layout check
+
+# 手動執行：在 iPad Air 11 吋模擬器上自動截圖，存到 appstore/ipad-check/
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  screenshots:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build for simulator (Debug)
+        run: |
+          xcodebuild -project StepLogger.xcodeproj -scheme StepLogger \
+            -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+
+      - name: Boot iPad Air 11-inch and take screenshots
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          ids=[x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPad Air 11-inch')]
+          print(ids[-1])")
+          echo "Simulator: $UDID"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/StepLogger.app
+          mkdir -p appstore/ipad-check
+          for s in main ads; do
+            xcrun simctl terminate "$UDID" com.jkfhahaha.steplogger || true
+            sleep 2
+            xcrun simctl launch "$UDID" com.jkfhahaha.steplogger -demo "$s" -AppleLanguages "(zh-Hant)" -AppleLocale zh_TW
+            sleep 18
+            xcrun simctl io "$UDID" screenshot "appstore/ipad-check/$s.png"
+            xcrun simctl terminate "$UDID" com.jkfhahaha.steplogger || true
+            sleep 2
+          done
+          ls -la appstore/ipad-check
+
+      - name: Commit screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add appstore/ipad-check
+          git commit -m "iPad layout check [skip ci]" || echo "no changes"
+          git push
