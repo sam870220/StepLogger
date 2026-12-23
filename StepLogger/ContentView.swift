@@ -6,8 +6,12 @@ struct ContentView: View {
     var body: some View {
         Group {
             if health.isAvailable {
-                AddEntryView()
-                    .safeAreaInset(edge: .bottom, spacing: 0) { AdBannerBar() }
+                // 直向排列，回饋／評分與廣告固定在底部且互不遮擋（任何螢幕大小、iPad 都看得到）
+                VStack(spacing: 0) {
+                    AddEntryView()
+                    SupportBar()
+                    AdBannerBar()
+                }
             } else {
                 ContentUnavailableView(
                     "無法使用「健康」",

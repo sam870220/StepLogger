@@ -21,12 +21,12 @@ final class AdsManager: ObservableObject {
     private var started = false
 
     func start() async {
-        guard !started, !DemoMode.isOn else { return }
+        guard !started, !DemoMode.isOn || DemoMode.screen == "ads" else { return }
         started = true
 
         // 等畫面穩定後再詢問，系統規定 App 必須在前景才會顯示 ATT 視窗
         try? await Task.sleep(for: .seconds(1))
-        if ATTrackingManager.trackingAuthorizationStatus == .notDetermined {
+        if !DemoMode.isOn, ATTrackingManager.trackingAuthorizationStatus == .notDetermined {
             _ = await ATTrackingManager.requestTrackingAuthorization()
         }
 

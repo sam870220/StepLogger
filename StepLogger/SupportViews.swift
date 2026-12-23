@@ -67,6 +67,35 @@ struct SupportSection: View {
     }
 }
 
+// MARK: - 主畫面底部固定的「意見回饋／評分」列
+
+struct SupportBar: View {
+    @Environment(\.openURL) private var openURL
+    @Environment(\.requestReview) private var requestReview
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Button {
+                if let url = FeedbackMail.url() { openURL(url) }
+            } label: {
+                Label("意見回饋", systemImage: "envelope")
+                    .frame(maxWidth: .infinity, minHeight: 32)
+            }
+            Button {
+                requestReview()
+            } label: {
+                Label("評分", systemImage: "star")
+                    .frame(maxWidth: .infinity, minHeight: 32)
+            }
+        }
+        .buttonStyle(.bordered)
+        .tint(.pink)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 6)
+        .background(Color(.systemGroupedBackground))
+    }
+}
+
 // MARK: - 意見回饋信件
 
 enum FeedbackMail {

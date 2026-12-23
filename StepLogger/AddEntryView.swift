@@ -161,7 +161,8 @@ struct AddEntryView: View {
                     .disabled(!canSave)
                 }
 
-                SupportSection()
+                // 意見回饋與評分固定在畫面底部（SupportBar），這裡只放打賞
+                if TipConfig.enabled { SupportSection() }
             }
             .navigationTitle("補登步數")
             .scrollDismissesKeyboard(.interactively)
